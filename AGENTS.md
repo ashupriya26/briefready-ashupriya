@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- AI analysis runs server-side in src/lib/analyse.server.ts via @lovable.dev/ai-gateway; keys never reach the browser.
+- Every confirmed/unclear quote must be an exact substring of the source (groundAnalysis); the brief is built only from confirmed items. Why: no fabricated facts.
+- Pasted client text is never stored in a database. Why: privacy by default.
