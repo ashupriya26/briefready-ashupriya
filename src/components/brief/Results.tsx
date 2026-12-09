@@ -2,10 +2,11 @@ import { useMemo, useState } from "react";
 import { Check, Copy, Plus, Quote, RotateCcw, Trash2, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { TBC, type Analysis, type Item } from "@/lib/analysis";
-import { BRIEF_SECTIONS, briefToText, sectionFor, type Brief, type CheckItem } from "@/lib/brief";
+import { BRIEF_SECTIONS, briefToText, sectionFor, type Brief, type CheckItem, updateChecklistItemText } from "@/lib/brief";
 import { Chip } from "./Chips";
 import { copyText } from "./copy";
 
@@ -255,9 +256,15 @@ export function Results({ state, setState, onReset }: { state: SessionState; set
                   <Checkbox
                     id={`chk-${c.id}`}
                     checked={c.done}
+                    aria-label={`Mark checklist item ${c.text} complete`}
                     onCheckedChange={(v) => update({ checklist: checklist.map((x) => (x.id === c.id ? { ...x, done: v === true } : x)) })}
                   />
-                  <label htmlFor={`chk-${c.id}`} className={cn("min-w-0 text-sm text-foreground", c.done && "text-muted-foreground line-through")}>{c.text}</label>
+                  <Input
+                    aria-label={`Checklist item ${c.id} text`}
+                    value={c.text}
+                    onChange={(e) => update({ checklist: updateChecklistItemText(checklist, c.id, e.target.value) })}
+                    className={cn("h-9 min-w-0 border-0 bg-transparent px-2 text-sm shadow-none focus-visible:ring-1", c.done && "text-muted-foreground line-through")}
+                  />
                   {c.tbc ? <Chip kind="tbc">{TBC}</Chip> : <Chip kind="confirmed">Confirmed</Chip>}
                 </li>
               ))}

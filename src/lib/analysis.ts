@@ -47,6 +47,11 @@ export type Analysis = Omit<RawAnalysis, "items"> & {
 export type AnalyseResult = { ok: true; analysis: Analysis } | { ok: false; error: string };
 
 export const TBC = "To be confirmed";
+export const MAX_REQUEST_LENGTH = 12_000;
+
+export function isRequestTooLong(request: string): boolean {
+  return request.length > MAX_REQUEST_LENGTH;
+}
 
 export const SAMPLE_REQUEST =
   "Build a modern website for our bakery quickly. We need a homepage, menu and contact page. Customers should be able to contact us. We will share photos later.";

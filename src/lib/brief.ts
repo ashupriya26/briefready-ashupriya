@@ -29,8 +29,9 @@ export function buildBrief(a: Analysis): Brief {
     const rows = confirmed.filter((i) => sectionFor(i) === k).map((i) => `• ${i.label}`);
     return rows.length ? rows.join("\n") : TBC;
   };
+  const overview = confirmed.map((i) => `• ${i.label}`);
   return {
-    overview: a.summary,
+    overview: overview.length ? overview.join("\n") : TBC,
     scope: list("scope"),
     deliverables: list("deliverables"),
     timeline: list("timeline"),
@@ -45,6 +46,10 @@ export function buildChecklist(a: Analysis): CheckItem[] {
   return a.items
     .filter((i) => ["deliverable", "feature", "content"].includes(i.category))
     .map((i) => ({ id: i.id, text: i.label, done: false, tbc: i.status !== "confirmed" }));
+}
+
+export function updateChecklistItemText(checklist: CheckItem[], id: string, text: string): CheckItem[] {
+  return checklist.map((item) => (item.id === id ? { ...item, text } : item));
 }
 
 export function briefToText(brief: Brief, checklist: CheckItem[], questions: { text: string; priority: string }[]) {

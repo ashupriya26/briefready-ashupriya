@@ -7,7 +7,7 @@ Analyse ONE informal client project request. Rules:
 - Every confirmed and unclear item MUST include one or more quotes copied EXACTLY, character for character, from the request (short phrases are fine). Never paraphrase inside quotes. Missing items have an empty quotes array.
 - Never invent facts, page counts, dates, prices, platforms or features. Do not treat assumptions as confirmed.
 - Preserve every explicitly stated requirement as its own confirmed item (one item per page/deliverable/feature/date/responsibility).
-- If dates or requirements conflict, add an unclear item quoting BOTH phrases.
+- If the request gives two different values for the same thing (including dates, page counts or budgets), create one unclear item labeled "Conflicting information" with both exact phrases in quotes. Never choose one value silently.
 - Only list missing items that are relevant to this request (e.g. page count, functionality, content ownership, deadline, budget, integrations, hosting, acceptance criteria).
 - vagueTerms: words like "modern", "simple", "quickly", "ASAP", "user-friendly", "nice", "professional". term and quote must both appear exactly in the request.
 - questions: 3-8 specific, non-duplicative client questions ordered by impact on scope/delivery, each with priority high/medium/low and a short reason. No numeric risk scores.

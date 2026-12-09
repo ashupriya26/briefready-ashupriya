@@ -2,11 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2, RotateCcw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { analyseRequest } from "@/lib/analyse.functions";
-import { SAMPLE_REQUEST } from "@/lib/analysis";
+import { isRequestTooLong, SAMPLE_REQUEST } from "@/lib/analysis";
 import { buildBrief, buildChecklist } from "@/lib/brief";
 import { Results, type SessionState } from "@/components/brief/Results";
 
@@ -28,21 +28,31 @@ function Index() {
   const [text, setText] = useState("");
   const [state, setState] = useState<SessionState | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retryText, setRetryText] = useState<string | null>(null);
   const analyse = useServerFn(analyseRequest);
   const m = useMutation({
     mutationFn: (t: string) => analyse({ data: { text: t } }),
     onSuccess: (r, t) => {
-      if (!r.ok) return setError(r.error);
+      if (!r.ok) {
+        setError(r.error);
+        setRetryText(t);
+        return;
+      }
       setError(null);
+      setRetryText(null);
       const a = r.analysis;
       setState({
         source: t.trim(), analysis: a, brief: buildBrief(a), checklist: buildChecklist(a), resolution: {},
         questions: a.questions.map((q, i) => ({ id: `q${i}`, text: q.question, priority: q.priority, reason: q.reason })),
       });
     },
-    onError: () => setError("Something went wrong. Please try again."),
+    onError: (_error, t) => {
+      setError("Something went wrong. Please try again.");
+      setRetryText(t);
+    },
   });
   const empty = text.trim().length === 0;
+  const tooLong = isRequestTooLong(text);
 
   return (
     <div className="min-h-screen bg-background">
@@ -63,15 +73,29 @@ function Index() {
             <div className="mt-8 rounded-xl border bg-card p-5 sm:p-6">
               <label htmlFor="request" className="text-sm font-semibold text-foreground">Paste the client's project request</label>
               <Textarea id="request" value={text} onChange={(e) => setText(e.target.value)} rows={9} placeholder="e.g. a WhatsApp message, email or chat from your client…" className="mt-2 bg-background font-serif text-[17px] leading-relaxed" />
-              {error && <p role="alert" className="mt-3 rounded-md bg-missing-soft p-3 text-sm text-missing">{error}</p>}
+              <div className="mt-2 flex justify-end">
+                <span aria-live="polite" className={`text-xs ${tooLong ? "text-destructive" : "text-muted-foreground"}`}>
+                  {text.length.toLocaleString("en-US")} / 12,000
+                </span>
+              </div>
+              {tooLong && <p role="alert" className="mt-1 text-sm text-destructive">Request is too long. Shorten it to 12,000 characters or fewer.</p>}
+              {error && (
+                <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md bg-missing-soft p-3 text-sm text-missing">
+                  <p>{error}</p>
+                  <Button size="sm" variant="outline" onClick={() => m.mutate(retryText ?? text)} disabled={m.isPending}>
+                    {m.isPending ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
+                    Try again
+                  </Button>
+                </div>
+              )}
               <div className="mt-4 flex flex-wrap items-center gap-3">
-                <Button onClick={() => m.mutate(text)} disabled={empty || m.isPending}>
+                <Button onClick={() => m.mutate(text)} disabled={empty || tooLong || m.isPending}>
                   {m.isPending ? <><Loader2 className="size-4 animate-spin" /> Analysing…</> : <><Sparkles className="size-4" /> Analyse request</>}
                 </Button>
-                <Button variant="outline" onClick={() => setText(SAMPLE_REQUEST)} disabled={m.isPending}>Use sample request</Button>
+                <Button variant="outline" onClick={() => { setText(SAMPLE_REQUEST); setError(null); setRetryText(null); }} disabled={m.isPending}>Use sample request</Button>
                 {empty && <span className="text-sm text-muted-foreground">Paste a request to get started.</span>}
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">Your text is analysed in this session only and isn't saved.</p>
+              <p className="mt-4 text-xs text-muted-foreground">Your text is sent to an AI service to be analysed. It isn't saved by BriefReady. Don't paste passwords or sensitive personal data.</p>
             </div>
           </div>
         )}
